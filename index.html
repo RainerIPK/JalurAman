@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JalurAman — Simulator Prototipe Interaktif</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Montserrat & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        h1, h2, h3, .font-title {
+            font-family: 'Montserrat', sans-serif;
+        }
+        /* Custom Glowing & Animations */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 0.4; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+        .pulse-element {
+            animation: pulse-ring 2s infinite ease-in-out;
+        }
+        @keyframes radar-pulse {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(2.5); opacity: 0; }
+        }
+        .radar-wave {
+            animation: radar-pulse 2s infinite linear;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Top Navigation / Identity Header - Z-Index set to high to prevent overlap from mockup child elements -->
+    <header class="bg-slate-900 border-b border-slate-800 py-4 px-6 sticky top-0 z-[100] shadow-lg">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-emerald-500 text-slate-950 p-2.5 rounded-xl font-bold text-xl shadow-md shadow-emerald-500/20">
+                    🛡️ JA
+                </div>
+                <div>
+                    <h1 class="text-lg font-extrabold tracking-tight text-white flex items-center gap-2">
+                        JalurAman <span class="text-[10px] bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded-full font-semibold border border-emerald-500/20">School Edition</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">Tim Gempi — SMAK IPEKA BSD • Mentor: Ibu Irma</p>
+                </div>
+            </div>
+            
+            <!-- Quick Role Switcher (Simulator Controls) -->
+            <div class="flex bg-slate-950 p-1 rounded-2xl border border-slate-800 gap-1 w-full md:w-auto">
+                <button onclick="switchRole('siswa')" id="btn-role-siswa" class="flex-1 md:flex-initial text-xs font-semibold px-4 py-2.5 rounded-xl transition-all bg-emerald-500 text-slate-950 shadow-md">
+                    🧑‍🎓 Akun Siswa
+                </button>
+                <button onclick="switchRole('ortu')" id="btn-role-ortu" class="flex-1 md:flex-initial text-xs font-semibold px-4 py-2.5 rounded-xl transition-all text-slate-400 hover:text-white">
+                    👪 Akun Orang Tua
+                </button>
+                <button onclick="switchRole('sekolah')" id="btn-role-sekolah" class="flex-1 md:flex-initial text-xs font-semibold px-4 py-2.5 rounded-xl transition-all text-slate-400 hover:text-white">
+                    🏫 Dasbor Sekolah
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Live Simulator Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Left Side: Phone Mockup Frame Container (5 Columns) - Lowered z-index hierarchy -->
+        <div class="lg:col-span-5 flex flex-col items-center justify-center relative z-10">
+            
+            <!-- Phone Wrapper Mockup - scoped perfectly with relative overflow-hidden so child layers stay inside -->
+            <div class="relative w-full max-w-[360px] h-[720px] bg-slate-950 rounded-[44px] border-[8px] border-slate-800 shadow-2xl overflow-hidden flex flex-col ring-4 ring-slate-900/50">
+                
+                <!-- Notch / Camera speaker -->
+                <div class="absolute top-0 left-1/2 transform -translate-x-1/2 w-32 h-5 bg-slate-800 rounded-b-2xl z-50 flex items-center justify-center gap-1">
+                    <div class="w-10 h-0.5 bg-slate-900 rounded-full"></div>
+                    <div class="w-2 h-2 bg-slate-900 rounded-full"></div>
+                </div>
+
+                <!-- Custom Stealth Dimming Overlay (Active on SOS) -->
+                <div id="stealth-overlay" class="absolute inset-0 bg-black z-40 hidden transition-all duration-500 flex flex-col items-center justify-center p-6 text-center select-none">
+                    <!-- Dynamic Phone Screen Contents when Stealth SOS is active -->
+                    <div class="w-full h-full flex flex-col justify-between py-12">
+                        <!-- Top Fake Status Bar -->
+                        <div class="flex justify-between text-[11px] text-slate-600 px-4">
+                            <span>15.40</span>
+                            <div class="flex gap-1 items-center">
+                                <span>📶 4G</span>
+                                <span id="stealth-battery-display">🔋 82%</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Very Boring Locked Screen Background (To trick anyone looking) -->
+                        <div class="my-auto flex flex-col items-center">
+                            <span class="text-4xl opacity-10">🕒</span>
+                            <h2 class="text-xl font-bold text-slate-800 mt-2">15.40</h2>
+                            <p class="text-xs text-slate-700 mt-1">Selasa, 30 Juni</p>
+                        </div>
+
+                        <!-- Stealth Bottom Text -->
+                        <p class="text-slate-800 text-[10px] px-6 text-center leading-relaxed">
+                            Layanan enkripsi latar belakang berjalan. Optimasi daya aktif.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- App Custom Notification Toast (Fake status on lock/active) -->
+                <div id="stealth-notif" class="absolute top-7 left-3 right-3 bg-slate-900/95 border border-slate-800 p-3 rounded-2xl z-[48] hidden transition-all duration-300 shadow-xl flex items-center gap-3">
+                    <div class="bg-emerald-500/10 text-emerald-400 p-1.5 rounded-lg text-sm">🧭</div>
+                    <div class="flex-1">
+                        <p class="text-xs font-bold text-slate-300">Peta & Lokasi</p>
+                        <p class="text-[10px] text-slate-400">Layanan lokasi latar belakang dioptimalkan.</p>
+                    </div>
+                    <span class="text-[8px] text-slate-500 font-semibold">Sekarang</span>
+                </div>
+
+                <!-- Call UI Overlay (Simulasi Layar Telepon) -->
+                <div id="call-ui-overlay" class="absolute inset-0 bg-slate-900 z-[45] hidden flex flex-col justify-between py-12 px-6 transition-colors duration-300">
+                    <div class="text-center mt-8">
+                        <h2 id="call-name" class="text-xl font-bold text-white">Polisi (110)</h2>
+                        <p id="call-status" class="text-xs text-slate-400 mt-2">Memanggil...</p>
+                    </div>
+                    <div class="flex-1 flex items-center justify-center">
+                        <div class="relative">
+                            <span class="absolute inset-0 rounded-full bg-emerald-500 opacity-20 radar-wave"></span>
+                            <div id="call-avatar" class="w-32 h-32 rounded-full bg-slate-800 border-4 border-slate-700 flex items-center justify-center text-5xl shadow-2xl relative z-10">
+                                🚓
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-6 mb-8 px-4">
+                        <button class="flex flex-col items-center gap-2 text-slate-400 hover:text-white">
+                            <div class="w-12 h-12 rounded-full bg-slate-800/80 flex items-center justify-center text-lg">🎙️</div>
+                            <span class="text-[10px] font-semibold">Bisu</span>
+                        </button>
+                        <button class="flex flex-col items-center gap-2 text-slate-400 hover:text-white">
+                            <div class="w-12 h-12 rounded-full bg-slate-800/80 flex items-center justify-center text-lg">🔢</div>
+                            <span class="text-[10px] font-semibold">Papan</span>
+                        </button>
+                        <button class="flex flex-col items-center gap-2 text-slate-400 hover:text-white">
+                            <div class="w-12 h-12 rounded-full bg-slate-800/80 flex items-center justify-center text-lg">🔊</div>
+                            <span class="text-[10px] font-semibold">Suara</span>
+                        </button>
+                    </div>
+                    <div class="flex justify-center mb-4">
+                        <button onclick="endSimulatedCall()" class="w-16 h-16 rounded-full bg-red-600 hover:bg-red-700 flex items-center justify-center text-2xl shadow-lg shadow-red-600/20 transform hover:scale-105 transition-all outline-none border-4 border-red-900/50">
+                            📞
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Chat UI Overlay (Simulasi Layar Chat) -->
+                <div id="chat-ui-overlay" class="absolute inset-0 bg-slate-950 z-[45] hidden flex flex-col">
+                    <!-- Chat Header -->
+                    <div class="bg-slate-900 border-b border-slate-800 p-4 flex items-center gap-3 pt-8 shadow-md">
+                        <button onclick="closeChat()" class="text-slate-400 hover:text-white mr-1 outline-none">⬅️</button>
+                        <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-sm" id="chat-avatar">👩‍🎓</div>
+                        <div class="flex-1">
+                            <h3 class="text-xs font-bold text-white" id="chat-name">Vianna</h3>
+                            <p class="text-[9px] text-emerald-400 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span> Online</p>
+                        </div>
+                        <button onclick="callFromChat()" class="text-slate-400 hover:text-white text-xs bg-slate-800 p-2 rounded-full transition-colors">📞</button>
+                    </div>
+                    <!-- Chat Messages -->
+                    <div class="flex-1 overflow-y-auto p-4 flex flex-col gap-3 hide-scrollbar bg-[#0f172a] bg-opacity-50" id="chat-messages">
+                    </div>
+                    <!-- Chat Input -->
+                    <div class="bg-slate-900 p-3 border-t border-slate-800 flex items-center gap-2 pb-6">
+                        <button class="text-slate-400 text-lg">➕</button>
+                        <input type="text" id="chat-input" class="flex-1 bg-slate-950 border border-slate-800 rounded-full px-3 py-1.5 text-xs text-white outline-none focus:border-emerald-500" placeholder="Ketik pesan..." onkeypress="if(event.key === 'Enter') sendChatMessage()">
+                        <button onclick="sendChatMessage()" class="bg-emerald-600 hover:bg-emerald-700 text-white w-8 h-8 rounded-full flex items-center justify-center transition-colors">➤</button>
+                    </div>
+                </div>
+
+                <!-- Safe Phrase CRUD Manager Overlay Screen inside Phone -->
+                <div id="phrase-crud-overlay" class="absolute inset-0 bg-slate-950 z-[42] hidden flex flex-col">
+                    <div class="bg-slate-900 border-b border-slate-800 p-4 flex items-center justify-between pt-8 shadow-md">
+                        <div class="flex items-center gap-2">
+                            <button onclick="closePhraseManager()" class="text-slate-400 hover:text-white mr-1 outline-none">⬅️</button>
+                            <h3 class="text-xs font-bold text-white font-title">Kalimat Penyamaran</h3>
+                        </div>
+                        <button onclick="openPhraseAddModal()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-[10px] font-bold px-2.5 py-1 rounded-md transition-colors shadow-md">➕ Tambah</button>
+                    </div>
+                    
+                    <div class="p-3 bg-slate-905 text-[10px] text-slate-400 leading-relaxed border-b border-slate-800/60">
+                        🔑 Rekam kalimat penyamaran di bawah. Jika diucapkan saat di rute, Gemini AI akan menganalisis getaran vokal darurat Anda.
+                    </div>
+
+                    <div class="flex-1 overflow-y-auto p-4 flex flex-col gap-2 hide-scrollbar" id="phrases-container">
+                    </div>
+                    <div class="h-8 bg-slate-950 flex items-center justify-center shrink-0">
+                        <div class="w-32 h-1 bg-slate-800 rounded-full"></div>
+                    </div>
+                </div>
+
+                <!-- Emergency Options Panel (Hidden Drawer) -->
+                <div id="emergency-options" class="absolute bottom-0 left-0 right-0 bg-slate-900 rounded-t-3xl p-5 border-t border-slate-800 z-40 transition-transform duration-300 transform translate-y-full flex flex-col gap-3 shadow-[0_-10px_40px_rgba(0,0,0,0.5)]">
+                    <h4 class="text-xs font-bold text-slate-400 uppercase text-center mb-2">Pilih Tindakan Darurat</h4>
+                    <button onclick="triggerSOS(); hideEmergencyOptions();" class="w-full bg-red-600 hover:bg-red-700 text-white p-3 rounded-xl font-bold flex items-center justify-between">
+                        <span>🤫 Aktifkan Silent SOS (Stealth)</span>
+                        <span>🚨</span>
+                    </button>
+                    <button onclick="startSimulatedCall('Polisi (110)', '🚓', true); hideEmergencyOptions();" class="w-full bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-xl font-bold flex items-center justify-between">
+                        <span>🚓 Hubungi Polisi (110)</span>
+                        <span>📞</span>
+                    </button>
+                    <button onclick="startSimulatedCall('Ambulans (119)', '🚑', true); hideEmergencyOptions();" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white p-3 rounded-xl font-bold flex items-center justify-between">
+                        <span>🚑 Hubungi Ambulans (119)</span>
+                        <span>📞</span>
+                    </button>
+                    <button onclick="startSimulatedCall('Pemadam (113)', '🚒', true); hideEmergencyOptions();" class="w-full bg-amber-600 hover:bg-amber-700 text-white p-3 rounded-xl font-bold flex items-center justify-between">
+                        <span>🚒 Pemadam Kebakaran (113)</span>
+                        <span>📞</span>
+                    </button>
+                    <button onclick="hideEmergencyOptions()" class="w-full bg-slate-800 text-slate-300 p-2 rounded-xl text-xs font-semibold mt-2">Batal</button>
+                </div>
+
+                <!-- Screen Content Area -->
+                <div class="flex-1 flex flex-col overflow-y-auto hide-scrollbar pt-6 bg-slate-900 relative overflow-hidden">
+                    
+                    <!-- SCREEN 1: SISWA SCREEN -->
+                    <div id="screen-siswa" class="flex-1 flex flex-col">
+                        <div class="p-4 bg-slate-950/60 border-b border-slate-800 flex justify-between items-center">
+                            <div>
+                                <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Siswa Aktif</span>
+                                <h3 id="student-name" class="text-xs font-bold text-white">Vianna (11-IPA)</h3>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 pulse-element" id="status-dot"></span>
+                                <span class="text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md" id="status-badge">Status: Aman</span>
+                            </div>
+                        </div>
+
+                        <!-- MAP SISWA: Diperbaiki agar jalanan latar belakang & koordinat rute sinkron pixel-perfect -->
+                        <div class="h-64 bg-slate-950 relative overflow-hidden border-b border-slate-800">
+                            <!-- Background Grid -->
+                            <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px]"></div>
+                            
+                            <!-- Jalan Vektor Latar Belakang (Sesuai koordinat x=84, x=180, x=296) -->
+                            <div class="absolute top-[96px] left-0 right-0 h-4 bg-slate-800/60"></div>
+                            <div class="absolute top-[178px] left-0 right-0 h-4 bg-slate-800/60"></div>
+                            <div class="absolute left-[84px] top-0 bottom-0 w-4 bg-slate-800/60"></div>
+                            <div class="absolute left-[180px] top-0 bottom-0 w-4 bg-slate-800/60"></div>
+                            <div class="absolute left-[296px] top-0 bottom-0 w-4 bg-slate-800/60"></div>
+
+                            <!-- SVG ROUTES (Garis Rute) -->
+                            <svg class="absolute inset-0 w-full h-full pointer-events-none z-20">
+                                <!-- Primary route line (green) -->
+                                <path id="svg-primary" d="M 84 96 L 84 178 L 296 178" stroke="#10B981" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.5" fill="none" />
+                                <!-- Alternative route line (amber) - Dinamis dari titik drift -->
+                                <path id="svg-alt" d="" stroke="#F59E0B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6,4" opacity="0.6" fill="none" class="hidden" />
+                            </svg>
+
+                            <!-- Penanda Sekolah (🏫 IPEKA) diletakkan tepat di (x=84, y=96) -->
+                            <div class="absolute top-[96px] left-[84px] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center z-20">
+                                <div class="bg-blue-600 text-[9px] font-bold px-1.5 py-0.5 rounded text-white shadow-lg">🏫 IPEKA</div>
+                                <div class="w-2 h-2 bg-blue-600 rounded-full mt-0.5"></div>
+                            </div>
+
+                            <!-- Penanda Rumah (🏠 RUMAH) diletakkan tepat di (x=296, y=178) -->
+                            <div class="absolute top-[178px] left-[296px] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center z-20">
+                                <div class="bg-indigo-600 text-[9px] font-bold px-1.5 py-0.5 rounded text-white shadow-lg">🏠 RUMAH</div>
+                                <div class="w-2 h-2 bg-indigo-600 rounded-full mt-0.5"></div>
+                            </div>
+
+                            <!-- Penanda Warung diletakkan tepat di (x=180, y=178) -->
+                            <div class="absolute top-[178px] left-[180px] -translate-y-1/2 -translate-x-1/2 flex flex-col items-center z-20">
+                                <div class="bg-emerald-500 text-[9px] font-extrabold px-1.5 py-0.5 rounded text-slate-950 shadow-md flex items-center gap-1">
+                                    🏪 Warung Bu Joko
+                                </div>
+                                <div class="w-2.5 h-2.5 bg-emerald-400 rounded-full mt-0.5 border-2 border-slate-950"></div>
+                            </div>
+
+                            <div id="student-avatar" class="absolute top-[96px] left-[84px] -translate-x-1/2 -translate-y-1/2 transition-all duration-300 z-30">
+                                <div class="relative flex items-center justify-center">
+                                    <span class="absolute inline-flex h-8 w-8 rounded-full bg-emerald-400 opacity-75 radar-wave"></span>
+                                    <div class="bg-white text-slate-900 font-bold p-1 rounded-full text-xs shadow-xl border-2 border-emerald-500 z-10">
+                                        🧑‍🎓
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-4 flex-1 flex flex-col justify-between">
+                            
+                            <div class="bg-slate-950/40 p-3 rounded-xl border border-slate-800">
+                                <div class="flex justify-between items-center mb-1">
+                                    <span id="route-status-title" class="text-xs font-bold text-slate-300">Rute Pulang Rekomendasi</span>
+                                    <span id="route-status-badge" class="text-[10px] text-emerald-400 font-semibold bg-emerald-500/10 px-1.5 py-0.5 rounded">94% Tingkat Aman</span>
+                                </div>
+                                <p class="text-[11px] text-slate-400">Melewati jalur ramai & pos mitra keamanan terverifikasi sekolah.</p>
+                                
+                                <div class="mt-2 pt-2 border-t border-slate-800 flex justify-between items-center text-[10px]">
+                                    <span class="text-slate-400">Rekan Searah: <strong class="text-white">Rainer & 2 Siswa lain</strong></span>
+                                    <span class="bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded">Study-Buddy Aktif</span>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 grid grid-cols-2 gap-2">
+                                <button onclick="startSimulatedCall('Ayah', '👨‍💼', false)" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 rounded-xl py-2.5 px-3 text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
+                                    📞 Panggil Ortu
+                                </button>
+                                <button onclick="openChat('Ayah', '👨‍💼')" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 rounded-xl py-2.5 px-3 text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
+                                    💬 Chat Ortu
+                                </button>
+                            </div>
+
+                            <div class="my-4 flex flex-col items-center gap-2">
+                                <p class="text-[10px] text-slate-500 text-center">Butuh bantuan? Sentuh tombol volume gawai atau tekan tombol di bawah ini:</p>
+                                
+                                <button onclick="showEmergencyOptions()" class="w-24 h-24 rounded-full bg-red-600 hover:bg-red-700 border-4 border-red-500/30 flex flex-col items-center justify-center transition-transform hover:scale-105 shadow-xl shadow-red-600/20">
+                                    <span class="text-2xl">🚨</span>
+                                    <span class="text-[10px] font-extrabold tracking-widest text-white mt-1">EMERGENCY</span>
+                                </button>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="showSafeHavenRoute()" class="bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-400 rounded-xl py-2 px-3 text-xs font-semibold flex items-center justify-center gap-2">
+                                    🛡️ Lari ke Safe Haven
+                                </button>
+                                <button onclick="openPhraseManager()" class="bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/30 text-blue-400 rounded-xl py-2 px-3 text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
+                                    🎙️ Kalimat Penyamaran
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- SCREEN 2: PARENT SCREEN -->
+                    <div id="screen-ortu" class="flex-1 flex flex-col hidden">
+                        <div class="p-4 bg-slate-950/60 border-b border-slate-800 flex justify-between items-center">
+                            <div>
+                                <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Akun Pengawas / Monitor</span>
+                                <h3 class="text-xs font-bold text-white font-title">Ortu Vianna (Bpk. Robert)</h3>
+                            </div>
+                            <span class="text-[10px] bg-indigo-500/10 text-indigo-400 px-2.5 py-1 rounded-md font-semibold border border-indigo-500/20">Premium</span>
+                        </div>
+
+                        <!-- MAP ORANG TUA: Skala koordinat & penanda dikoordinasikan penuh dengan peta Siswa -->
+                        <div class="h-40 bg-slate-950 relative overflow-hidden border-b border-slate-800 shrink-0">
+                            <div class="absolute inset-0 opacity-5 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px]"></div>
+                            
+                            <!-- Jalan Vektor Latar Belakang (Sesuai koordinat terukur px=84, px=136.5, px=200) -->
+                            <div class="absolute top-[40px] left-0 right-0 h-3 bg-slate-800/50"></div>
+                            <div class="absolute top-[100px] left-0 right-0 h-3 bg-slate-800/50"></div>
+                            <div class="absolute left-[84px] top-0 bottom-0 w-3 bg-slate-800/50"></div>
+                            <div class="absolute left-[136.5px] top-0 bottom-0 w-3 bg-slate-800/50"></div>
+                            <div class="absolute left-[200px] top-0 bottom-0 w-3 bg-slate-800/50"></div>
+
+                            <!-- SVG ROUTES PARENT -->
+                            <svg class="absolute inset-0 w-full h-full pointer-events-none z-20">
+                                <!-- Primary route line (green) -->
+                                <path id="parent-svg-primary" d="M 84 40 L 84 100 L 200 100" stroke="#10B981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.5" fill="none" />
+                                <!-- Alternative route line (amber) -->
+                                <path id="parent-svg-alt" d="" stroke="#F59E0B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3" opacity="0.6" fill="none" class="hidden" />
+                            </svg>
+
+                            <!-- Penanda Sekolah disinkronkan tepat di (px=84, py=40) -->
+                            <div class="absolute top-[40px] left-[84px] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center z-20">
+                                <div class="bg-blue-600 text-[7px] font-bold px-1 py-0.5 rounded text-white shadow-lg">🏫 IPEKA</div>
+                            </div>
+                            
+                            <!-- Penanda Warung disinkronkan tepat di (px=136.5, py=100) -->
+                            <div class="absolute top-[100px] left-[136.5px] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center z-20">
+                                <div class="bg-emerald-500 text-[7px] font-bold px-1 py-0.5 rounded text-slate-950 shadow-md">🏪 Warung</div>
+                            </div>
+                            
+                            <!-- Penanda Rumah disinkronkan tepat di (px=200, py=100) -->
+                            <div class="absolute top-[100px] left-[200px] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center z-20">
+                                <div class="bg-indigo-600 text-[7px] font-bold px-1 py-0.5 rounded text-white shadow-lg">🏠 RUMAH</div>
+                            </div>
+
+                            <div id="ortu-student-avatar" class="absolute top-[40px] left-[84px] -translate-x-1/2 -translate-y-1/2 transition-all duration-300 z-30">
+                                <div class="w-4 h-4 bg-indigo-500 rounded-full border-2 border-white shadow-lg flex items-center justify-center">
+                                    <span class="text-[8px]">📍</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-4 flex-1 flex flex-col gap-4">
+                            <!-- Low Battery Warning -->
+                            <div id="ortu-low-battery-alert" class="bg-amber-950/80 border border-amber-500/50 p-3 rounded-xl hidden flex items-center gap-3 shadow-lg">
+                                <span class="text-2xl animate-pulse">🪫</span>
+                                <div>
+                                    <h4 class="text-[10px] font-bold text-amber-400">BATERAI ANAK LEMAH</h4>
+                                    <p class="text-[9px] text-amber-200">Baterai HP Vianna <span id="low-batt-val">10%</span>. Segera hubungi atau pantau rutenya.</p>
+                                </div>
+                            </div>
+
+                            <!-- Kid Tracking Card -->
+                            <div id="ortu-status-card" class="bg-slate-950/40 p-4 rounded-2xl border border-slate-800 flex flex-col gap-2">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-12 h-12 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-xl">
+                                        👩‍🎓
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="flex justify-between items-center">
+                                            <h4 class="text-xs font-bold text-white font-title">Vianna</h4>
+                                            <span id="ortu-battery" class="text-[9px] text-emerald-400 font-semibold">🔋 82% Baterai</span>
+                                        </div>
+                                        <p id="ortu-kid-status" class="text-[11px] text-slate-400 mt-0.5">Sedang berjalan kaki di Rute Aman harian.</p>
+                                        
+                                        <div class="mt-2">
+                                            <div class="flex justify-between text-[9px] text-slate-400 mb-0.5">
+                                                <span>Progress Perjalanan</span>
+                                                <span id="progress-text" class="font-bold text-indigo-400">0%</span>
+                                            </div>
+                                            <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                                                <div id="ortu-progress-bar" class="bg-indigo-500 h-full transition-all duration-300" style="width: 0%"></div>
+                                            </div>
+                                        </div>
+
+                                        <div class="mt-2">
+                                            <div class="flex justify-between text-[9px] text-slate-400 mb-0.5">
+                                                <span>Daya Baterai HP</span>
+                                                <span id="battery-percentage-text" class="font-bold text-emerald-400">82%</span>
+                                            </div>
+                                            <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                                                <div id="ortu-kid-battery-bar" class="bg-emerald-500 h-full transition-all duration-300" style="width: 82%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-2 pt-3 border-t border-slate-800/50 flex gap-1.5">
+                                    <button onclick="openChat('Vianna', '👩‍🎓')" class="flex-1 bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-[10px] py-1.5 rounded-lg flex justify-center items-center gap-1 font-semibold transition-colors">
+                                        💬 Chat
+                                    </button>
+                                    <button onclick="startSimulatedCall('Vianna', '👩‍🎓', false)" class="flex-1 bg-indigo-600/20 text-indigo-400 border border-indigo-500/30 hover:bg-indigo-600/30 text-[10px] py-1.5 rounded-lg flex justify-center items-center gap-1 font-semibold transition-colors">
+                                        📞 Panggil
+                                    </button>
+                                    <button onclick="showEmergencyOptions()" class="flex-1 bg-red-600/20 text-red-400 border border-red-500/30 hover:bg-red-600/30 text-[10px] py-1.5 rounded-lg flex justify-center items-center gap-1 font-bold transition-colors" title="Panggilan Darurat - Hubungi polisi, ambulans, pemadam">
+                                        🚨 Darurat
+                                    </button>
+                                </div>
+                                
+                                <button onclick="openPhraseManager()" class="w-full mt-1 bg-blue-900/20 hover:bg-blue-900/30 border border-blue-500/20 text-blue-400 text-[9px] py-1.5 rounded-md text-center transition-all font-semibold">
+                                    🎙️ Kelola Kalimat Penyamaran Anak (CRUD)
+                                </button>
+                            </div>
+
+                            <div id="ortu-sos-alarm" class="bg-red-950/80 border-2 border-red-500 p-4 rounded-2xl hidden flex flex-col gap-3 animate-bounce">
+                                <div class="flex items-center gap-3">
+                                    <span class="text-2xl animate-pulse">🚨</span>
+                                    <div>
+                                        <h4 class="text-xs font-bold text-white uppercase tracking-wider">ALARM DARURAT AKTIF</h4>
+                                        <p class="text-[10px] text-red-300">Deteksi Stres Akustik oleh Gemini AI</p>
+                                    </div>
+                                </div>
+                                <div class="bg-black/40 p-2.5 rounded-lg border border-red-500/20 text-[11px] text-red-200">
+                                    <strong class="text-white">Rekaman Suara:</strong> "Bentar lagi sampai ya... <span class="bg-red-500/30 text-white font-semibold px-1 rounded">[Tingkat Stres Tinggi Detected]</span>"
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button onclick="startSimulatedCall('Layanan Darurat (112)', '🚨', true)" class="bg-red-600 hover:bg-red-700 text-white py-1.5 rounded-xl text-[10px] font-bold">
+                                        Hubungi 112 (Darurat)
+                                    </button>
+                                    <button onclick="showSafeHavenRoute()" class="bg-slate-900 hover:bg-slate-800 border border-red-500/40 text-red-400 py-1.5 rounded-xl text-[10px] font-bold">
+                                        Arahkan ke Safe Haven
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-400 mb-2">Riwayat Notifikasi Hari Ini</h4>
+                                <div class="flex flex-col gap-2">
+                                    <div class="bg-slate-950/20 p-2.5 rounded-xl border border-slate-900 text-[10px] flex justify-between items-center">
+                                        <span class="text-slate-300">📍 Meninggalkan gerbang SMAK IPEKA BSD</span>
+                                        <span class="text-slate-500">15.15 WIB</span>
+                                    </div>
+                                    <div class="bg-slate-950/20 p-2.5 rounded-xl border border-slate-900 text-[10px] flex justify-between items-center">
+                                        <span class="text-slate-300">👥 Bergabung dengan kelompok Study-Buddy</span>
+                                        <span class="text-slate-500">15.17 WIB</span>
+                                    </div>
+                                    <div class="bg-slate-950/20 p-2.5 rounded-xl border border-slate-900 text-[10px] flex justify-between items-center">
+                                        <span class="text-slate-300">🏪 Melewati pos aman: Warung Bu Joko</span>
+                                        <span class="text-slate-500">15.35 WIB</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- SCREEN 3: SCHOOL SCREEN -->
+                    <div id="screen-sekolah" class="flex-1 flex flex-col hidden">
+                        <div class="p-4 bg-slate-950/60 border-b border-slate-800 flex justify-between items-center">
+                            <div>
+                                <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Sekolah Pusat</span>
+                                <h3 class="text-xs font-bold text-white font-title">SMAK IPEKA BSD</h3>
+                            </div>
+                            <span class="text-[9px] bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded border border-blue-500/20">Dasbor Guru BK</span>
+                        </div>
+
+                        <div class="p-4 flex-1 flex flex-col gap-4">
+                            <div class="bg-slate-950/40 p-3 rounded-xl border border-slate-800">
+                                <h4 class="text-xs font-bold text-white mb-2 flex items-center justify-between">
+                                    <span>Status Patroli & Siswa</span>
+                                    <span class="text-[9px] text-emerald-400 animate-pulse">● Sistem Sinkron</span>
+                                </h4>
+                                <div class="grid grid-cols-2 gap-2 text-center text-[10px]">
+                                    <div class="bg-slate-900 p-2 rounded-lg">
+                                        <p class="text-slate-400">Siswa Komuter</p>
+                                        <p class="text-base font-bold text-white">182 Anak</p>
+                                    </div>
+                                    <div class="bg-slate-900 p-2 rounded-lg">
+                                        <p class="text-slate-400">Havens Terverifikasi</p>
+                                        <p class="text-base font-bold text-emerald-400" id="total-havens-count">14 Pos</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between items-center mb-2">
+                                    <h4 class="text-xs font-bold text-slate-400">Manajemen Safe Havens</h4>
+                                    <div class="flex gap-1">
+                                        <button onclick="openHavenModal()" class="bg-emerald-600 hover:bg-emerald-700 transition text-[9px] text-white px-2.5 py-1 rounded flex items-center gap-1 shadow-md shadow-emerald-600/20">
+                                            <span>➕</span> Tambah
+                                        </button>
+                                        <button onclick="scanSafeHavens()" class="bg-indigo-600 hover:bg-indigo-700 transition text-[9px] text-white px-2.5 py-1 rounded flex items-center gap-1 shadow-md shadow-emerald-600/20">
+                                            <span>✨</span> AI Pindai
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col gap-2" id="havens-list">
+                                </div>
+                            </div>
+
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-400 mb-2">Log Tindakan Darurat BK</h4>
+                                <div id="school-sos-log" class="bg-slate-950/20 p-3 rounded-xl border border-slate-900 text-[10px] text-slate-400 text-center py-6">
+                                    Tidak ada laporan darurat masuk hari ini.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="h-8 bg-slate-950 flex items-center justify-center">
+                    <div class="w-32 h-1 bg-slate-800 rounded-full"></div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Right Side: Simulation Control Panel (7 Columns) -->
+        <div class="lg:col-span-7 flex flex-col gap-6">
+            
+            <div class="bg-slate-900 border border-slate-800 p-6 rounded-3xl shadow-xl">
+                <span class="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">💡 Panduan Pitch Juri</span>
+                <h2 class="text-xl font-bold text-white mt-3 mb-2">Bagaimana Cara Mendemonstrasikan Prototipe Ini?</h2>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    Gunakan panel kontrol simulasi di bawah untuk menunjukkan kematangan arsitektur teknologi <strong>JalurAman</strong> di depan juri. Ujilah fitur <strong>Stealth SOS</strong>, simulasi internet terputus (<strong>offline protocol</strong>), dan tonton bagaimana kecerdasan buatan Gemini menganalisis tekanan mental anak.
+                </p>
+            </div>
+
+            <!-- Interactivity Controller Console -->
+            <div class="bg-slate-900 border border-slate-800 p-6 rounded-3xl shadow-xl flex flex-col gap-6">
+                <h3 class="text-sm font-extrabold text-white uppercase tracking-wider border-b border-slate-800 pb-3 flex items-center gap-2">
+                    <span>🎮</span> PANEL KONTROL SIMULASI AKTIF
+                </h3>
+
+                <!-- Controller Section 1: Movement & GPS -->
+                <div>
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">1. Simulasi Navigasi & Pelacakan Real-Time</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                        <button onclick="startMoving()" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs text-white p-3 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all">
+                            🚀 Jalankan Siswa Pulang
+                        </button>
+                        <button onclick="resetPosition()" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs text-slate-400 p-3 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all">
+                            🔄 Reset Posisi Awal
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Controller Section 1.5 - Travel Progress Slider -->
+                <div>
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">1.5. Atur Progres Perjalanan (Sinkron Peta & Ortu)</h4>
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col gap-2">
+                        <div class="flex justify-between text-xs text-slate-300">
+                            <span>Progres Rute Pulang:</span>
+                            <span id="slider-progress-display" class="font-bold text-indigo-400">0%</span>
+                        </div>
+                        <input type="range" id="progress-slider" min="0" max="100" value="0" class="w-full accent-indigo-500 outline-none" oninput="updateTravelProgress(this.value)">
+                    </div>
+                </div>
+
+                <!-- Controller Section 2: Gemini Acoustic (Multimodal) Voice Test -->
+                <div>
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">2. Uji Analisis Suara Gemini API (Multimodal)</h4>
+                    <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 flex flex-col gap-3">
+                        <div class="text-xs">
+                            <label class="block text-slate-400 font-semibold mb-1">Pilih Input Percakapan Siswa:</label>
+                            <select id="simulated-phrase" class="w-full bg-slate-900 text-white rounded-lg p-2 border border-slate-800 focus:outline-none">
+                                <option value="aman">"Aman kok, Bu. Aku sudah dekat Warung Bu Joko." (Kondisi Tenang)</option>
+                                <option value="stres">"Aman kok, Bu. Aku sudah dekat Warung Bu Joko!" (Getaran Suara Panik & Stres)</option>
+                                <option value="iseng">"Tolong ada begal! Ha-ha-ha bohong deng!" (Indikasi Trolling / Bercanda)</option>
+                            </select>
+                        </div>
+                        <button onclick="simulateGeminiVoiceAnalysis()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20">
+                            🎙️ Kirim Kalimat & Analisis Emosi Suara
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Controller Section 2.5: Expanded GPS Drift Scenarios with different safety levels -->
+                <div>
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">2.5. Uji Berbagai GPS Drift (Multi Safety Level)</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                        <button onclick="simulateDrift('rendah')" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs text-emerald-400 p-2.5 rounded-xl font-semibold flex flex-col items-center gap-1 transition-all">
+                            <span class="text-sm">🟢</span>
+                            <span class="font-bold text-[10px]">Drift Ringan</span>
+                            <span class="text-[8px] text-slate-500">Safety Level: Aman</span>
+                        </button>
+                        <button onclick="simulateDrift('sedang')" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs text-amber-400 p-2.5 rounded-xl font-semibold flex flex-col items-center gap-1 transition-all">
+                            <span class="text-sm">🟡</span>
+                            <span class="font-bold text-[10px]">Drift Sedang</span>
+                            <span class="text-[8px] text-slate-500">Safety Level: Waspada rute</span>
+                        </button>
+                        <button onclick="simulateDrift('tinggi')" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs text-red-400 p-2.5 rounded-xl font-semibold flex flex-col items-center gap-1 transition-all">
+                            <span class="text-sm">🔴</span>
+                            <span class="font-bold text-[10px]">Drift Tinggi</span>
+                            <span class="text-[8px] text-slate-500">Safety Level: Pre-SOS</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Controller Section 3: Stealth SOS and Network Conditions -->
+                <div>
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">3. Uji Skenario Khusus (Kondisi Ekstrem)</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <button onclick="simulateNetworkFailover()" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs text-red-400 p-3 rounded-xl font-semibold flex flex-col items-center gap-1 transition-all">
+                            <span class="text-lg">📵</span>
+                            <span>Simulasi Sinyal Hilang (Protokol SMS)</span>
+                        </button>
+                        <button onclick="simulateTrollingSuspension()" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs text-amber-400 p-3 rounded-xl font-semibold flex flex-col items-center gap-1 transition-all">
+                            <span class="text-lg">⚠️</span>
+                            <span>Simulasi Deteksi Trolling BK Sekolah</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Controller Section 4: Battery Control -->
+                <div>
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">4. Simulasi Status Baterai Gawai</h4>
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col gap-2">
+                        <div class="flex justify-between text-xs text-slate-300">
+                            <span>Sisa Baterai HP Anak:</span>
+                            <span id="battery-value-display" class="font-bold text-emerald-400">82%</span>
+                        </div>
+                        <input type="range" id="battery-slider" min="1" max="100" value="82" class="w-full accent-emerald-500 outline-none" oninput="updateBatteryLevel(this.value)">
+                    </div>
+                </div>
+
+                <!-- Console Event Logger -->
+                <div>
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">📟 Log Aktivitas Simulator Backend</h4>
+                    <div id="sim-logger" class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-[11px] font-mono text-emerald-400 h-32 overflow-y-auto flex flex-col gap-1">
+                        <div>[SYSTEM] Simulator JalurAman siap digunakan. Silakan uji coba di atas.</div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <div id="custom-alert-box" class="fixed top-6 left-1/2 transform -translate-x-1/2 bg-slate-900 border border-slate-800 p-4 rounded-2xl z-[150] hidden shadow-2xl max-w-sm w-full">
+        <div class="flex items-start gap-3">
+            <div class="bg-emerald-500/10 text-emerald-400 p-2 rounded-lg text-lg" id="alert-icon">🛡️</div>
+            <div class="flex-1">
+                <h4 class="text-xs font-bold text-white" id="alert-title">Sistem Notifikasi</h4>
+                <p class="text-[11px] text-slate-400 mt-1" id="alert-message">Pesan notifikasi.</p>
+                <button onclick="closeCustomAlert()" class="bg-slate-800 hover:bg-slate-700 text-white text-[10px] px-3 py-1 rounded-lg mt-3 font-semibold">
+                    Mengerti
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CRUD Modal for Safe Havens -->
+    <div id="crud-modal" class="fixed inset-0 bg-black/80 z-[110] hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 w-full max-w-sm shadow-2xl">
+            <h3 id="crud-modal-title" class="text-sm font-bold text-white mb-4">Tambah Tempat Aman Baru</h3>
+            <div class="flex flex-col gap-3">
+                <input type="hidden" id="crud-id">
+                <div>
+                    <label class="block text-[10px] font-semibold text-slate-400 mb-1">Nama Tempat</label>
+                    <input type="text" id="crud-name" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white outline-none focus:border-emerald-500" placeholder="Contoh: Toko Buku Harapan">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-400 mb-1">Ikon</label>
+                        <select id="crud-icon" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white outline-none focus:border-emerald-500">
+                            <option value="🏪">🏪 Warung/Toko</option>
+                            <option value="📚">📚 Toko Buku</option>
+                            <option value="📷">📷 Fotokopi</option>
+                            <option value="🛡️">🛡️ Pos Keamanan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-400 mb-1">Status Verifikasi</label>
+                        <select id="crud-status" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white outline-none focus:border-emerald-500">
+                            <option value="pending">Pending (Review)</option>
+                            <option value="verified">Verified (Aktif)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-5">
+                <button onclick="closeHavenModal()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs px-4 py-2 rounded-lg font-semibold">Batal</button>
+                <button onclick="saveHaven()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-4 py-2 rounded-lg font-bold">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CRUD MODAL FOR SAFE-PHRASES -->
+    <div id="phrase-crud-modal" class="fixed inset-0 bg-black/80 z-[110] hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 w-full max-w-sm shadow-2xl">
+            <h3 id="phrase-modal-title" class="text-sm font-bold text-white mb-4">Tambah Kalimat Penyamaran</h3>
+            <div class="flex flex-col gap-3">
+                <input type="hidden" id="phrase-crud-id">
+                <div>
+                    <label class="block text-[10px] font-semibold text-slate-400 mb-1">Kalimat Penyamaran</label>
+                    <input type="text" id="phrase-crud-text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white outline-none focus:border-blue-500" placeholder="Contoh: Aku pulang lewat gang biasa">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-semibold text-slate-400 mb-1">Prakiraan Tingkat Risiko</label>
+                    <select id="phrase-crud-risk" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white outline-none focus:border-blue-500">
+                        <option value="Rendah">🟢 Rendah (Pemberitahuan Ortu)</option>
+                        <option value="Sedang">🟡 Sedang (Arahkan Safe Haven)</option>
+                        <option value="Tinggi">🔴 Tinggi (Pemicu Silent SOS)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-5">
+                <button onclick="closePhraseAddModal()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs px-4 py-2 rounded-lg font-semibold">Batal</button>
+                <button onclick="savePhrase()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-4 py-2 rounded-lg font-bold">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global State Variables
+        let currentRole = 'siswa';
+        let isMoving = false;
+        let isSOS = false;
+        let activeRoutePath = 'primary'; // 'primary' or 'alt'
+        let moveTimer = null;
+        let batteryLevel = 82;
+        let callInterval = null; 
+        let callSeconds = 0;
+        let chatTargetName = "Ayah";
+        let chatTargetAvatar = "👨‍💼";
+        
+        // GPS Drift Dynamic Tracking Variables
+        let isDriftActive = false;
+        let driftX = 84;
+        let driftY = 96;
+        let driftProgressStart = 0; // Progress percentage when drift happened
+
+        // CRUD Database State (Safe Havens)
+        let havensData = [
+            { id: 1, name: "Warung Bu Joko", icon: "🏪", status: "verified", desc: "Divalidasi Guru & OSIS" },
+            { id: 2, name: "Fotokopi Jaya BSD", icon: "📷", status: "pending", desc: "Saran Asisten Google Places yang terverifikasi" }
+        ];
+
+        // CRUD Database State (Safe-Phrases/Kalimat Penyamaran)
+        let phrasesData = [
+            { id: 1, text: "Bentar lagi sampai ya", risk: "Tinggi" },
+            { id: 2, text: "Aman kok, Bu", risk: "Rendah" },
+            { id: 3, text: "Aku mampir beli jajan dulu", risk: "Sedang" }
+        ];
+
+        // On Load Init
+        window.onload = () => {
+            renderHavens();
+            renderPhrases();
+        };
+
+        // Custom Notification Logger Function
+        function logSim(message, type = 'info') {
+            const logger = document.getElementById('sim-logger');
+            const time = new Date().toLocaleTimeString();
+            let color = 'text-emerald-400';
+            if (type === 'error') color = 'text-red-400';
+            if (type === 'warn') color = 'text-amber-400';
+            if (type === 'ai') color = 'text-blue-400';
+            
+            if (logger) {
+                logger.innerHTML += `<div class="${color}">[${time}] ${message}</div>`;
+                logger.scrollTop = logger.scrollHeight;
+            }
+        }
+
+        // Custom UI Dialog Box
+        function showAlert(title, message, icon = '🛡️') {
+            document.getElementById('alert-title').innerText = title;
+            document.getElementById('alert-message').innerText = message;
+            document.getElementById('alert-icon').innerText = icon;
+            document.getElementById('custom-alert-box').classList.remove('hidden');
+        }
+
+        // Close Custom Alert
+        function closeCustomAlert() {
+            document.getElementById('custom-alert-box').classList.add('hidden');
+        }
+
+        // Switch Role Navigation (Siswa, Ortu, Sekolah)
+        function switchRole(role) {
+            currentRole = role;
+            
+            // Hide all screens & managers
+            document.getElementById('screen-siswa').classList.add('hidden');
+            document.getElementById('screen-ortu').classList.add('hidden');
+            document.getElementById('screen-sekolah').classList.add('hidden');
+            document.getElementById('phrase-crud-overlay').classList.add('hidden');
+            
+            // Remove active classes from buttons
+            const buttons = ['siswa', 'ortu', 'sekolah'];
+            buttons.forEach(b => {
+                const btn = document.getElementById(`btn-role-${b}`);
+                if (btn) {
+                    btn.className = "flex-1 md:flex-initial text-xs font-semibold px-4 py-2.5 rounded-xl transition-all text-slate-400 hover:text-white";
+                }
+            });
+
+            // Show selected role screen
+            if (role === 'siswa') {
+                document.getElementById('screen-siswa').classList.remove('hidden');
+                document.getElementById('btn-role-siswa').className = "flex-1 md:flex-initial text-xs font-semibold px-4 py-2.5 rounded-xl transition-all bg-emerald-500 text-slate-950 shadow-md";
+                logSim("Membuka tampilan Aplikasi HP Siswa.");
+            } else if (role === 'ortu') {
+                document.getElementById('screen-ortu').classList.remove('hidden');
+                document.getElementById('btn-role-ortu').className = "flex-1 md:flex-initial text-xs font-semibold px-4 py-2.5 rounded-xl transition-all bg-indigo-500 text-slate-950 shadow-md";
+                logSim("Membuka tampilan Aplikasi HP Orang Tua (Pemantau).");
+            } else if (role === 'sekolah') {
+                document.getElementById('screen-sekolah').classList.remove('hidden');
+                document.getElementById('btn-role-sekolah').className = "flex-1 md:flex-initial text-xs font-semibold px-4 py-2.5 rounded-xl transition-all bg-blue-500 text-slate-950 shadow-md";
+                logSim("Membuka tampilan Dasbor Utama Sekolah.");
+            }
+        }
+
+        // Student Navigation Simulator Controls
+        function startMoving() {
+            if (isMoving) {
+                logSim("Siswa sudah dalam keadaan bergerak pulang.", "warn");
+                return;
+            }
+            isMoving = true;
+            logSim("Siswa mulai bergerak meninggalkan gerbang sekolah.");
+            
+            moveTimer = setInterval(() => {
+                let currentProgress = parseInt(document.getElementById('progress-slider').value);
+                if (currentProgress < 100) {
+                    currentProgress += 5;
+                    updateTravelProgress(currentProgress);
+                } else {
+                    clearInterval(moveTimer);
+                    isMoving = false;
+                    logSim("Siswa telah tiba di RUMAH dengan selamat!", "info");
+                    
+                    // Update status in screens
+                    document.getElementById('status-badge').innerText = "Status: Sampai Rumah";
+                    document.getElementById('status-badge').className = "text-[10px] font-semibold text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-md";
+                    document.getElementById('ortu-kid-status').innerText = "Sudah tiba di rumah dengan selamat.";
+                    
+                    showAlert("Siswa Sampai Rumah", "Anak Anda (Vianna) telah sampai di rumah dengan selamat. Notifikasi otomatis terkirim.", "🏠");
+                }
+            }, 500);
+        }
+
+        // MATHEMATICAL COORDINATE SCALING HELPER FOR PARENT SYNC
+        function getScaledParentCoords(x, y) {
+            // Siswa Map Boundary box: X [84, 296], Y [96, 178]
+            // Parent Map Boundary box: X [84, 200], Y [40, 100]
+            let pctX = (x - 84) / (296 - 84);
+            let pctY = (y - 96) / (178 - 96);
+            
+            let px = 84 + pctX * (200 - 84);
+            let py = 40 + pctY * (100 - 40);
+            return { x: px, y: py };
+        }
+
+        // DYNAMIC SYNC: Updates both avatars and progress bar proportionally across multiple routes
+        function updateTravelProgress(percent) {
+            const p = parseInt(percent);
+            document.getElementById('slider-progress-display').innerText = p + "%";
+            document.getElementById('progress-slider').value = p;
+            
+            const parentProgressBar = document.getElementById('ortu-progress-bar');
+            if(parentProgressBar) parentProgressBar.style.width = p + "%";
+            const progressText = document.getElementById('progress-text');
+            if(progressText) progressText.innerText = p + "%";
+
+            // Avatars positions calculation
+            const avatar = document.getElementById('student-avatar');
+            const ortuAvatar = document.getElementById('ortu-student-avatar');
+            
+            let x = 84, y = 96;
+            let px = 84, py = 40;
+
+            if (activeRoutePath === 'primary') {
+                if (p <= 50) {
+                    // Segment 1: Vertical Downward
+                    let factor = p / 50;
+                    y = 96 + (178 - 96) * factor; // 96 to 178
+                    py = 40 + (100 - 40) * factor; // 40 to 100
+                    x = 84; px = 84;
+                } else {
+                    // Segment 2: Horizontal Right
+                    let factor = (p - 50) / 50;
+                    y = 178; py = 100;
+                    x = 84 + (296 - 84) * factor; // 84 to 296
+                    px = 84 + (200 - 84) * factor; // 84 to 200
+                }
+            } else if (activeRoutePath === 'alt') {
+                // ALTERNATIVE PATH INTERPOLATION STARTING DYNAMICALLY FROM DRIFT POSITION
+                if (p < driftProgressStart) {
+                    // If progress is moved before drift happened, align to drift start
+                    x = driftX;
+                    y = driftY;
+                    let parentCoords = getScaledParentCoords(x, y);
+                    px = parentCoords.x;
+                    py = parentCoords.y;
+                } else {
+                    let pct = (p - driftProgressStart) / (100 - driftProgressStart);
+                    if (pct < 0) pct = 0;
+                    if (pct > 1) pct = 1;
+
+                    // Segment Distances
+                    let d1 = Math.abs(180 - driftX);
+                    let d2 = Math.abs(178 - driftY);
+                    let d3 = Math.abs(296 - 180);
+                    let totalD = d1 + d2 + d3;
+                    let targetDist = pct * totalD;
+
+                    if (targetDist <= d1) {
+                        let segPct = d1 > 0 ? (targetDist / d1) : 1;
+                        x = driftX + (180 - driftX) * segPct;
+                        y = driftY;
+                    } else if (targetDist <= d1 + d2) {
+                        let segPct = d2 > 0 ? ((targetDist - d1) / d2) : 1;
+                        x = 180;
+                        y = driftY + (178 - driftY) * segPct;
+                    } else {
+                        let segPct = d3 > 0 ? ((targetDist - d1 - d2) / d3) : 1;
+                        x = 180 + (296 - 180) * segPct;
+                        y = 178;
+                    }
+
+                    let parentCoords = getScaledParentCoords(x, y);
+                    px = parentCoords.x;
+                    py = parentCoords.y;
+                }
+            }
+
+            if (avatar) {
+                avatar.style.top = y + 'px';
+                avatar.style.left = x + 'px';
+            }
+            if (ortuAvatar) {
+                ortuAvatar.style.top = py + 'px';
+                ortuAvatar.style.left = px + 'px';
+            }
+        }
+
+        // EXPANDED MULTI SAFETY LEVEL DRIFT SCENARIOS
+        function simulateDrift(level) {
+            logSim(`[SIMULASI GPS DRIFT] Memicu anomali GPS Drift tingkat: ${level.toUpperCase()}`);
+            const avatar = document.getElementById('student-avatar');
+            const ortuAvatar = document.getElementById('ortu-student-avatar');
+            
+            if (level === 'rendah') {
+                logSim("Tingkat: RINGAN. GPS melompat 12 meter karena kepadatan gedung perkotaan sekitar.", "warn");
+                if (avatar) {
+                    avatar.style.top = (parseFloat(avatar.style.top || 96) + 12) + 'px';
+                    avatar.style.left = (parseFloat(avatar.style.left || 84) + 8) + 'px';
+                }
+                setTimeout(() => {
+                    logSim("[AI DECISION] SENSOR GIROSKOP & MODEL AKSELEROMETR: Pola gerakan langkah kaki tetap stabil & ritmis. Keadaan terverifikasi AMAN.", "info");
+                    showAlert("GPS Drift Ringan (Aman)", "AI mendeteksi anomali sinyal ringan akibat pantulan gedung harian. Aktivitas normal terverifikasi aman.", "🟢");
+                    updateTravelProgress(document.getElementById('progress-slider').value); // Snap back to correct track
+                }, 1500);
+            } 
+            else if (level === 'sedang') {
+                // OBTAIN CURRENT PROGRESS POSITION PRIOR TO DEVIATION
+                let p = parseInt(document.getElementById('progress-slider').value);
+                
+                // Calculate where the avatar currently is
+                let currentX = 84, currentY = 96;
+                if (p <= 50) {
+                    currentY = 96 + (178 - 96) * (p / 50);
+                    currentX = 84;
+                } else {
+                    currentY = 178;
+                    currentX = 84 + (296 - 84) * ((p - 50) / 50);
+                }
+
+                // REQUIREMENT 1: VISUALLY DRIFT THE AVATAR OFF THE PATH (Melenceng)
+                driftX = Math.min(260, currentX + 60); // Drift 60px horizontally to the right
+                driftY = Math.max(105, currentY - 20); // Shift slightly upwards
+                driftProgressStart = p; // Lock progress milestone for recalculation
+
+                logSim(`Tingkat: SEDANG. Gawai terdeteksi melenceng dari jalur aman ke koordinat (${Math.round(driftX)}, ${Math.round(driftY)}).`, "warn");
+                
+                // Animate avatar to drifted position instantly
+                if (avatar) {
+                    avatar.style.top = driftY + 'px';
+                    avatar.style.left = driftX + 'px';
+                }
+
+                // Mirror drift coordinate scale for parent map
+                let parentDrift = getScaledParentCoords(driftX, driftY);
+                if (ortuAvatar) {
+                    ortuAvatar.style.top = parentDrift.y + 'px';
+                    ortuAvatar.style.left = parentDrift.x + 'px';
+                }
+
+                showAlert("GPS Drift Terdeteksi", "Anak melenceng dari rute aman utama. AI Gemini sedang merancang rute penyesuaian khusus dari titik penyimpangan ini.", "🟡");
+
+                // REQUIREMENT 2: RECALCULATE ROUTE SO THAT NEW ROUTE STARTPOINT MATCHES AVATAR DRIFT POSITION
+                setTimeout(() => {
+                    logSim("[AI DECISION] PENDETEKSI LINGKUNGAN: Jalur alternatif sekunder terdeteksi aman. Mengubah rute agar terhubung langsung dari koordinat melenceng.", "warn");
+                    
+                    activeRoutePath = 'alt';
+
+                    // Update Siswa SVG Path to start EXACTLY at drift coordinates
+                    let altD = `M ${driftX} ${driftY} L 180 ${driftY} L 180 178 L 296 178`;
+                    const svgAltPath = document.getElementById('svg-alt');
+                    if (svgAltPath) {
+                        svgAltPath.setAttribute('d', altD);
+                        svgAltPath.classList.remove('hidden');
+                    }
+                    
+                    // Hide primary green path
+                    const svgPrimaryPath = document.getElementById('svg-primary');
+                    if (svgPrimaryPath) svgPrimaryPath.classList.add('hidden');
+
+                    // Update Parent SVG Path correspondingly
+                    let pStart = getScaledParentCoords(driftX, driftY);
+                    let pCorner1 = getScaledParentCoords(180, driftY);
+                    let pCorner2 = getScaledParentCoords(180, 178);
+                    let pEnd = getScaledParentCoords(296, 178);
+                    
+                    let pAltD = `M ${pStart.x} ${pStart.y} L ${pCorner1.x} ${pCorner1.y} L ${pCorner2.x} ${pCorner2.y} L ${pEnd.x} ${pEnd.y}`;
+                    const parentSvgAlt = document.getElementById('parent-svg-alt');
+                    if (parentSvgAlt) {
+                        parentSvgAlt.setAttribute('d', pAltD);
+                        parentSvgAlt.classList.remove('hidden');
+                    }
+                    
+                    const parentSvgPrimary = document.getElementById('parent-svg-primary');
+                    if (parentSvgPrimary) parentSvgPrimary.classList.add('hidden');
+
+                    // Show visual elements on screens
+                    document.getElementById('route-status-title').innerText = "Rute Alternatif Aktif";
+                    document.getElementById('route-status-badge').innerText = "88% Tingkat Aman";
+                    document.getElementById('route-status-badge').className = "text-[10px] text-amber-400 font-semibold bg-amber-500/10 px-1.5 py-0.5 rounded";
+
+                    showAlert("Rute Diubah (Waspada)", "Rute navigasi baru telah berhasil dibuat dan dimulai langsung dari posisi melenceng anak saat ini untuk menuju Rumah.", "🟡");
+
+                    // Synced update
+                    updateTravelProgress(p);
+                }, 2000);
+            } 
+            else if (level === 'tinggi') {
+                logSim("Tingkat: TINGGI. Koordinat gawai meloncat ekstrem 300 meter keluar koridor zona komuter.", "error");
+                if (avatar) {
+                    avatar.style.top = '250px';
+                    avatar.style.left = '320px';
+                }
+                setTimeout(() => {
+                    logSim("[AI DECISION] ANOMALI DETEKSI EKSTREM: Kecepatan gawai tidak wajar (di luar kecepatan lari), riwayat rute menyimpang drastis. Pemicu otomatis pre-SOS & Streaming Akustik diaktifkan!", "error");
+                    showAlert("Anomali Ekstrem (Bahaya)", "AI mendeteksi penyimpangan rute berbahaya. Sistem otomatis mengaktifkan pre-SOS, streaming audio senyap, dan mengirim alarm waspada ke orang tua.", "🔴");
+                    triggerSOS();
+                }, 1500);
+            }
+        }
+
+        function resetPosition() {
+            clearInterval(moveTimer);
+            isMoving = false;
+            
+            // Reset Route Path Visuals
+            activeRoutePath = 'primary';
+            
+            const svgPrimary = document.getElementById('svg-primary');
+            if (svgPrimary) svgPrimary.classList.remove('hidden');
+            const parentSvgPrimary = document.getElementById('parent-svg-primary');
+            if (parentSvgPrimary) parentSvgPrimary.classList.remove('hidden');
+            
+            const svgAlt = document.getElementById('svg-alt');
+            if (svgAlt) svgAlt.classList.add('hidden');
+            const parentSvgAlt = document.getElementById('parent-svg-alt');
+            if (parentSvgAlt) parentSvgAlt.classList.add('hidden');
+
+            document.getElementById('route-status-title').innerText = "Rute Pulang Rekomendasi";
+            document.getElementById('route-status-badge').innerText = "94% Tingkat Aman";
+            document.getElementById('route-status-badge').className = "text-[10px] text-emerald-400 font-semibold bg-emerald-500/10 px-1.5 py-0.5 rounded";
+
+            // Reset Slider to 0
+            document.getElementById('progress-slider').value = 0;
+            updateTravelProgress(0);
+            
+            // Reset SOS state
+            isSOS = false;
+            document.getElementById('stealth-overlay').classList.add('hidden');
+            document.getElementById('stealth-notif').classList.add('hidden');
+            document.getElementById('status-badge').innerText = "Status: Aman";
+            document.getElementById('status-badge').className = "text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md";
+            document.getElementById('ortu-kid-status').innerText = "Sedang berjalan kaki di Rute Aman harian.";
+            
+            document.getElementById('ortu-sos-alarm').classList.add('hidden');
+            
+            logSim("Sistem berhasil direset ke kondisi awal sekolah.");
+        }
+
+        // --- CRUD Logic for Safe Havens ---
+
+        function renderHavens() {
+            const listContainer = document.getElementById('havens-list');
+            if (!listContainer) return;
+            
+            listContainer.innerHTML = '';
+            
+            // Update Dashboard counter
+            document.getElementById('total-havens-count').innerText = `${havensData.filter(h => h.status === 'verified').length} Pos`;
+
+            if (havensData.length === 0) {
+                listContainer.innerHTML = `<div class="text-center text-[10px] text-slate-500 py-4">Belum ada data Safe Haven.</div>`;
+                return;
+            }
+
+            havensData.forEach(haven => {
+                const isVerified = haven.status === 'verified';
+                const statusBadge = isVerified 
+                    ? `<span class="bg-emerald-500/10 text-emerald-400 text-[9px] px-2 py-0.5 rounded border border-emerald-500/20">Mitra Aktif</span>`
+                    : `<button onclick="quickApproveHaven(${haven.id})" class="bg-blue-600 hover:bg-blue-700 text-white text-[9px] px-2 py-1 rounded shadow-md">Verifikasi Fisik</button>`;
+                
+                const cardClass = isVerified ? "bg-slate-950/60" : "bg-indigo-950/30 border-indigo-500/30";
+
+                listContainer.innerHTML += `
+                    <div class="p-2.5 rounded-xl border border-slate-800 flex items-center justify-between text-[11px] ${cardClass} group transition-all">
+                        <div class="flex items-center gap-2">
+                            <span class="text-lg">${haven.icon}</span>
+                            <div>
+                                <p class="font-bold text-white">${haven.name}</p>
+                                <p class="text-[9px] text-slate-400">${haven.desc}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            ${statusBadge}
+                            <div class="flex flex-col gap-1 border-l border-slate-800 pl-2 ml-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                                <button onclick="openHavenModal(${haven.id})" class="text-slate-400 hover:text-white text-[10px]" title="Edit">✏️</button>
+                                <button onclick="deleteHaven(${haven.id})" class="text-red-400 hover:text-red-300 text-[10px]" title="Hapus">🗑️</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function openHavenModal(id = null) {
+            const modal = document.getElementById('crud-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            
+            const title = document.getElementById('crud-modal-title');
+            const idInput = document.getElementById('crud-id');
+            const nameInput = document.getElementById('crud-name');
+            const iconInput = document.getElementById('crud-icon');
+            const statusInput = document.getElementById('crud-status');
+
+            if (id) {
+                // UPDATE Mode
+                const haven = havensData.find(h => h.id === id);
+                if (title) title.innerText = "Edit Tempat Aman";
+                if (idInput) idInput.value = haven.id;
+                if (nameInput) nameInput.value = haven.name;
+                if (iconInput) iconInput.value = haven.icon;
+                if (statusInput) statusInput.value = haven.status;
+            } else {
+                // CREATE Mode
+                if (title) title.innerText = "Tambah Tempat Aman Baru";
+                if (idInput) idInput.value = "";
+                if (nameInput) nameInput.value = "";
+                if (iconInput) iconInput.value = "🏪";
+                if (statusInput) statusInput.value = "pending";
+            }
+        }
+
+        function closeHavenModal() {
+            document.getElementById('crud-modal').classList.add('hidden');
+        }
+
+        function saveHaven() {
+            const id = document.getElementById('crud-id').value;
+            const name = document.getElementById('crud-name').value;
+            const icon = document.getElementById('crud-icon').value;
+            const status = document.getElementById('crud-status').value;
+
+            if (!name.trim()) return showAlert("Error", "Nama tempat tidak boleh kosong!", "⚠️");
+
+            if (id) {
+                // Update
+                const index = havensData.findIndex(h => h.id == id);
+                if (index !== -1) {
+                    havensData[index].name = name;
+                    havensData[index].icon = icon;
+                    havensData[index].status = status;
+                    if(status === 'verified') havensData[index].desc = "Divalidasi Manual oleh Admin";
+                    logSim(`Data Safe Haven ID-${id} berhasil diperbarui.`);
+                }
+            } else {
+                // Create
+                const newId = havensData.length > 0 ? Math.max(...havensData.map(h => h.id)) + 1 : 1;
+                havensData.push({
+                    id: newId,
+                    name: name,
+                    icon: icon,
+                    status: status,
+                    desc: status === 'verified' ? "Divalidasi Manual oleh Admin" : "Menunggu verifikasi fisik"
+                });
+                logSim(`Mitra baru ditambahkan: ${name}.`);
+                showAlert("Berhasil Ditambahkan", `${name} berhasil ditambahkan ke dalam database perlindungan sekolah.`, "✅");
+            }
+
+            renderHavens();
+            closeHavenModal();
+        }
+
+        function deleteHaven(id) {
+            havensData = havensData.filter(h => h.id !== id);
+            logSim(`Safe Haven dengan ID-${id} telah dihapus dari sistem.`);
+            renderHavens();
+        }
+
+        function quickApproveHaven(id) {
+            const index = havensData.findIndex(h => h.id === id);
+            if (index !== -1) {
+                havensData[index].status = 'verified';
+                havensData[index].desc = 'Diverifikasi Fisik oleh OSIS';
+                logSim(`Pihak Sekolah (OSIS & Guru) telah memverifikasi lokasi ${havensData[index].name} secara langsung. Status: Mitra Resmi.`);
+                showAlert("Verifikasi Berhasil", `${havensData[index].name} kini menjadi Safe Haven resmi sekolah.`, "🏫");
+                renderHavens();
+            }
+        }
+
+        // --- End of Safe Haven CRUD Logic ---
+
+
+        // --- CRUD LOGIC FOR SAFE-PHRASES (Kalimat Penyamaran) ---
+
+        function renderPhrases() {
+            const container = document.getElementById('phrases-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            if (phrasesData.length === 0) {
+                container.innerHTML = `<div class="text-center text-[10px] text-slate-500 py-8">Belum ada kalimat pemicu. Silakan tambah baru.</div>`;
+                return;
+            }
+
+            phrasesData.forEach(phrase => {
+                let riskColor = "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
+                if(phrase.risk === "Sedang") riskColor = "bg-amber-500/10 text-amber-400 border-amber-500/20";
+                if(phrase.risk === "Tinggi") riskColor = "bg-red-500/10 text-red-400 border-red-500/20";
+
+                container.innerHTML += `
+                    <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex flex-col gap-2 relative group transition-all hover:border-slate-700">
+                        <div class="flex justify-between items-start gap-2">
+                            <p class="text-xs text-white font-semibold flex-1">"${phrase.text}"</p>
+                            <span class="text-[8px] font-bold px-1.5 py-0.5 rounded border shrink-0 ${riskColor}">${phrase.risk}</span>
+                        </div>
+                        <div class="flex justify-between items-center mt-1 border-t border-slate-800/50 pt-2 text-[10px]">
+                            <span class="text-slate-500">ID: SF-${phrase.id}</span>
+                            <div class="flex gap-2">
+                                <button onclick="openPhraseAddModal(${phrase.id})" class="text-slate-400 hover:text-white transition-colors">✏️ Edit</button>
+                                <button onclick="deletePhrase(${phrase.id})" class="text-red-400 hover:text-red-300 transition-colors">🗑️ Hapus</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function openPhraseManager() {
+            // Sembunyikan layar gawai utama sementara
+            document.getElementById('screen-siswa').classList.add('hidden');
+            document.getElementById('screen-ortu').classList.add('hidden');
+            document.getElementById('phrase-crud-overlay').classList.remove('hidden');
+            logSim("Membuka Manajer Kalimat Penyamaran (CRUD).");
+        }
+
+        function closePhraseManager() {
+            document.getElementById('phrase-crud-overlay').classList.add('hidden');
+            // Kembalikan ke halaman sesuai peran aktif
+            if(currentRole === 'siswa') {
+                document.getElementById('screen-siswa').classList.remove('hidden');
+            } else if(currentRole === 'ortu') {
+                document.getElementById('screen-ortu').classList.remove('hidden');
+            }
+        }
+
+        function openPhraseAddModal(id = null) {
+            const modal = document.getElementById('phrase-crud-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+
+            const title = document.getElementById('phrase-modal-title');
+            const idInput = document.getElementById('phrase-crud-id');
+            const textInput = document.getElementById('phrase-crud-text');
+            const riskInput = document.getElementById('phrase-crud-risk');
+
+            if(id) {
+                const phrase = phrasesData.find(p => p.id === id);
+                if (title) title.innerText = "Edit Kalimat Penyamaran";
+                if (idInput) idInput.value = phrase.id;
+                if (textInput) textInput.value = phrase.text;
+                if (riskInput) riskInput.value = phrase.risk;
+            } else {
+                if (title) title.innerText = "Tambah Kalimat Penyamaran";
+                if (idInput) idInput.value = "";
+                if (textInput) textInput.value = "";
+                if (riskInput) riskInput.value = "Rendah";
+            }
+        }
+
+        function closePhraseAddModal() {
+            const modal = document.getElementById('phrase-crud-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function savePhrase() {
+            const id = document.getElementById('phrase-crud-id').value;
+            const text = document.getElementById('phrase-crud-text').value;
+            const risk = document.getElementById('phrase-crud-risk').value;
+
+            if(!text.trim()) return showAlert("Error", "Kalimat pemicu tidak boleh kosong!", "⚠️");
+
+            if (id) {
+                // Update
+                const index = phrasesData.findIndex(p => p.id == id);
+                if (index !== -1) {
+                    phrasesData[index].text = text;
+                    phrasesData[index].risk = risk;
+                    logSim(`Kalimat Penyamaran ID-${id} berhasil diupdate.`);
+                    showAlert("Pembaruan Berhasil", `Kalimat pemicu "${text}" berhasil diselaraskan di dalam cloud keamanan.`, "✅");
+                }
+            } else {
+                // Create
+                const newId = phrasesData.length > 0 ? Math.max(...phrasesData.map(p => p.id)) + 1 : 1;
+                phrasesData.push({
+                    id: newId,
+                    text: text,
+                    risk: risk
+                });
+                logSim(`Kalimat Penyamaran baru ditambahkan: "${text}".`);
+                showAlert("Berhasil Ditambah", `Kalimat pemicu baru berhasil dikonfigurasikan di gawai.`, "✅");
+            }
+
+            renderPhrases();
+            closePhraseAddModal();
+        }
+
+        function deletePhrase(id) {
+            phrasesData = phrasesData.filter(p => p.id !== id);
+            logSim(`Kalimat Penyamaran ID-${id} berhasil dihapus.`);
+            renderPhrases();
+        }
+
+        // --- End of Safe Phrase CRUD Logic ---
+
+
+        // --- Call & Chat Simulation Logic ---
+        function startSimulatedCall(name, avatar, isEmergency) {
+            document.getElementById('call-name').innerText = name;
+            document.getElementById('call-avatar').innerText = avatar;
+            document.getElementById('call-status').innerText = "Memanggil...";
+            
+            // Ubah gaya UI jika panggilan bersifat darurat
+            const overlay = document.getElementById('call-ui-overlay');
+            if (overlay) {
+                if (isEmergency) {
+                    overlay.classList.replace('bg-slate-900', 'bg-red-950');
+                } else {
+                    overlay.classList.replace('bg-red-950', 'bg-slate-900');
+                }
+                overlay.classList.remove('hidden');
+            }
+            logSim(`Memulai simulasi panggilan telepon ke: ${name}`);
+            
+            // Simulasi panggilan diangkat setelah 2 detik
+            setTimeout(() => {
+                const callOverlay = document.getElementById('call-ui-overlay');
+                if (callOverlay && !callOverlay.classList.contains('hidden')) {
+                    document.getElementById('call-status').innerText = "00:00";
+                    callSeconds = 0;
+                    clearInterval(callInterval);
+                    callInterval = setInterval(() => {
+                        callSeconds++;
+                        let mins = Math.floor(callSeconds / 60).toString().padStart(2, '0');
+                        let secs = (callSeconds % 60).toString().padStart(2, '0');
+                        document.getElementById('call-status').innerText = `${mins}:${secs}`;
+                    }, 1000);
+                }
+            }, 2000);
+        }
+
+        function endSimulatedCall() {
+            clearInterval(callInterval);
+            const callOverlay = document.getElementById('call-ui-overlay');
+            if (callOverlay) callOverlay.classList.add('hidden');
+            logSim("Panggilan telepon diakhiri.");
+        }
+
+        // CHAT CALL BUTTON FIXED: Triggers active call instantly based on current chat target
+        function callFromChat() {
+            closeChat();
+            startSimulatedCall(chatTargetName, chatTargetAvatar, false);
+        }
+
+        function openChat(name, avatar) {
+            chatTargetName = name;
+            chatTargetAvatar = avatar;
+            
+            document.getElementById('chat-name').innerText = name;
+            document.getElementById('chat-avatar').innerText = avatar;
+            
+            const messagesDiv = document.getElementById('chat-messages');
+            if (!messagesDiv) return;
+            
+            // Pesan sambutan default sesuai dengan peran
+            let defaultMessage = "Halo, pastikan kamu selalu berada di Rute Aman ya.";
+            if(currentRole === 'siswa') {
+                defaultMessage = "Nak, kamu sudah di mana? Hati-hati di jalan.";
+            }
+
+            messagesDiv.innerHTML = `
+                <div class="text-[9px] text-center text-slate-500 mb-2 mt-2">Hari ini</div>
+                <div class="flex gap-2 mb-2">
+                    <div class="w-6 h-6 rounded-full bg-slate-800 flex items-center justify-center text-[10px] shrink-0 border border-slate-700">${avatar}</div>
+                    <div class="bg-slate-800 p-2.5 rounded-xl rounded-tl-sm text-[11px] max-w-[80%] text-slate-200 shadow-sm border border-slate-700/50">
+                        ${defaultMessage}
+                    </div>
+                </div>
+            `;
+            
+            const chatOverlay = document.getElementById('chat-ui-overlay');
+            if (chatOverlay) chatOverlay.classList.remove('hidden');
+            logSim(`Membuka antarmuka simulasi obrolan (chat) dengan: ${name}`);
+        }
+
+        function closeChat() {
+            const chatOverlay = document.getElementById('chat-ui-overlay');
+            if (chatOverlay) chatOverlay.classList.add('hidden');
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            if (!input) return;
+            const msg = input.value.trim();
+            if (!msg) return;
+            
+            const messagesDiv = document.getElementById('chat-messages');
+            if (messagesDiv) {
+                messagesDiv.innerHTML += `
+                    <div class="flex justify-end gap-2 mb-2 animate-[pulse-ring_0.3s_ease-out_1]">
+                        <div class="bg-emerald-600 p-2.5 rounded-xl rounded-tr-sm text-[11px] max-w-[80%] text-white shadow-md">
+                            ${msg}
+                        </div>
+                    </div>
+                `;
+                input.value = '';
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            }
+        }
+        // --- End of Call & Chat Simulation Logic ---
+
+        // Emergency Drawer Controls
+        function showEmergencyOptions() {
+            const drawer = document.getElementById('emergency-options');
+            if (drawer) drawer.classList.remove('translate-y-full');
+        }
+
+        function hideEmergencyOptions() {
+            const drawer = document.getElementById('emergency-options');
+            if (drawer) drawer.classList.add('translate-y-full');
+        }
+
+        // Active Stealth SOS Mechanism
+        function triggerSOS() {
+            isSOS = !isSOS;
+            
+            const overlay = document.getElementById('stealth-overlay');
+            const notif = document.getElementById('stealth-notif');
+            
+            if (isSOS) {
+                if (overlay) overlay.classList.remove('hidden');
+                if (notif) notif.classList.remove('hidden');
+                
+                // Update Student Screen State
+                const statusDot = document.getElementById('status-dot');
+                if (statusDot) statusDot.className = "inline-block w-2 h-2 rounded-full bg-red-500 pulse-element";
+                document.getElementById('status-badge').innerText = "Status: SOS Aktif";
+                document.getElementById('status-badge').className = "text-[10px] font-semibold text-red-400 bg-red-500/10 px-2 py-0.5 rounded-md";
+                
+                // Parent Alert Screen update
+                document.getElementById('ortu-sos-alarm').classList.remove('hidden');
+                document.getElementById('ortu-kid-status').innerText = "DARURAT! Sinyal SOS Terdeteksi.";
+                
+                // School Screen Update
+                const schoolLog = document.getElementById('school-sos-log');
+                if (schoolLog) {
+                    schoolLog.innerHTML = `
+                        <div class="bg-red-950/30 border border-red-500/30 p-2 rounded-lg text-left text-red-400 flex items-center justify-between">
+                            <span>🚨 [15.38] SOS AKTIF: Siswa Vianna (11-IPA)</span>
+                            <button class="bg-red-600 text-white px-2 py-0.5 rounded text-[9px]" onclick="startSimulatedCall('Polisi (110)', '🚓', true)">Tindak Lanjut</button>
+                        </div>
+                    `;
+                }
+                
+                logSim("SILENT SOS TERPICU! HP masuk ke dalam Stealth Mode (Layar tersamar).", "error");
+                logSim("Mengirimkan notifikasi darurat diam-diam ke orang tua dan satpam sekolah.", "error");
+                
+                showAlert("Stealth SOS Aktif", "Gawai siswa otomatis masuk ke Mode Penyamaran. Sinyal bahaya senyap terkirim ke orang tua & pos keamanan sekolah.", "🚨");
+            } else {
+                if (overlay) overlay.classList.add('hidden');
+                if (notif) notif.classList.add('hidden');
+                resetPosition();
+            }
+        }
+
+        function showSafeHavenRoute() {
+            logSim("Siswa memilih perlindungan darurat. Mengarahkan rute peta ke Warung Bu Joko (Haven terdekat).");
+            // Sync slider to 65% when in Warung Bu Joko (approximate path percent)
+            updateTravelProgress(65);
+            
+            showAlert("Rute Diarahkan", "Navigasi darurat memandu anak ke Warung Bu Joko sebagai pos perlindungan aman fisik sekolah terdekat.", "🏪");
+        }
+
+        // Voice Convo & Custom Phrase trigger simulation
+        function triggerVoiceConvo() {
+            showAlert("Instruksi Suara", "Katakan frase penyamaran Anda (misal: 'Aku sudah dekat kok, Bu') untuk memicu analisis emosi akustik Gemini AI.", "🎙️");
+        }
+
+        // AI Gemini Speech Emotion Tester
+        function simulateGeminiVoiceAnalysis() {
+            const selectValue = document.getElementById('simulated-phrase').value;
+            
+            logSim("[GEMINI API] Menerima aliran data audio rekaman darurat...", "ai");
+            
+            if (selectValue === 'aman') {
+                logSim("[GEMINI API] Hasil analisis teks: 'Aman kok, Bu. Aku sudah dekat...'", "ai");
+                logSim("[GEMINI API] Hasil analisis akustik: Getaran vokal stabil (24 dB), tidak terdeteksi indikasi panik.", "info");
+                logSim("[GEMINI API] Keputusan: Status Aman. Tidak memicu Alarm SOS.", "info");
+                showAlert("Gemini: Siswa Aman", "Gemini AI menganalisis teks & suara anak: Keduanya stabil dan tidak terdeteksi indikasi ancaman fisik.", "🟢");
+            } else if (selectValue === 'stres') {
+                logSim("[GEMINI API] Hasil analisis teks: 'Aman kok, Bu...'", "ai");
+                logSim("[GEMINI API] Hasil analisis akustik: Deteksi getaran panik tinggi (indeks stres: 8.5/10), napas memendek.", "warn");
+                logSim("[GEMINI API] KEPUTUSAN: ANOMALI TEKANAN EMOSI. Mengaktifkan Silent SOS otomatis!", "error");
+                triggerSOS();
+            } else if (selectValue === 'iseng') {
+                logSim("[GEMINI API] Hasil analisis teks: 'Tolong ada begal! Ha-ha-ha bohong deng!'", "ai");
+                logSim("[GEMINI API] Analisis sentimen NLP mendeteksi gelak tawa & intonasi candaan.", "warn");
+                logSim("[GEMINI API] KEPUTUSAN: Indikasi Trolling / Laporan Palsu terdeteksi.", "warn");
+                simulateTrollingSuspension();
+            }
+        }
+
+        // Extreme Sceanario 1: offline SMS
+        function simulateNetworkFailover() {
+            logSim("Sinyal internet siswa terputus (0 bar). Menonaktifkan transmisi cloud...", "warn");
+            logSim("Mempicu kegagalan sistem otomatis: PROTOKOL SMS FAILOVER AKTIF.", "warn");
+            logSim("Mengirimkan teks darurat terenkripsi: 'JA_SOS_USER0293_106.82,-6.18_BAT82' melalui jaringan seluler 2G.", "error");
+            
+            showAlert("SMS Failover Aktif", "Meskipun internet mati, aplikasi mengirimkan pesan rahasia SMS berisi koordinat GPS mentah secara otomatis ke orang tua & sekolah.", "📵");
+        }
+
+        // Extreme Scenario 2: Anti-Troll suspension
+        function simulateTrollingSuspension() {
+            logSim("Sistem Anti-Trolling mendeteksi laporan palsu berulang dari akun Siswa Vianna.", "warn");
+            logSim("Akun siswa ditangguhkan sementara (Suspended 24 Jam) demi mencegah kepanikan palsu.", "error");
+            logSim("Penerbitan kartu disiplin digital dikirimkan ke Dasbor Guru BK Sekolah.", "error");
+            
+            if (currentRole === 'sekolah') {
+                const schoolLog = document.getElementById('school-sos-log');
+                if (schoolLog) {
+                    schoolLog.innerHTML = `
+                        <div class="bg-amber-950/30 border border-amber-500/30 p-2 rounded-lg text-left text-amber-400 flex items-center justify-between">
+                            <span>⚠️ [15.39] DETEKSI TROLLING: Akun Vianna Ditangguhkan</span>
+                            <span class="text-[9px] text-slate-400">Review Guru BK</span>
+                        </div>
+                    `;
+                }
+            }
+            
+            showAlert("Akun Ditangguhkan", "AI mendeteksi adanya laporan palsu/iseng. Sistem membekukan akun siswa sementara dan mengirimkan rujukan perilaku ke BK Sekolah.", "⚠️");
+        }
+
+        // Automated Safe Haven Discovery via Gemini + Google Places
+        function scanSafeHavens() {
+            logSim("[GEMINI API] Memulai pemindaian area sekitar sekolah (Radius 2km)...", "ai");
+            logSim("[GEMINI API] Menarik data 50+ tempat usaha dari Google Places API...", "ai");
+            
+            setTimeout(() => {
+                logSim("[GEMINI API] Melakukan Analisis Sentimen (NLP) pada review Google. Menyaring lokasi dengan sentimen 'Aman', 'Ramah Anak', and 'Terang'.", "ai");
+                
+                setTimeout(() => {
+                    const newId = havensData.length > 0 ? Math.max(...havensData.map(h => h.id)) + 1 : 1;
+                    havensData.push({
+                        id: newId,
+                        name: "Toko Buku Harapan",
+                        icon: "📚",
+                        status: "pending",
+                        desc: "Rekomendasi Gemini AI (98% Sentimen Positif)"
+                    });
+                    
+                    renderHavens();
+                    
+                    logSim("1 Tempat potensial ditemukan: Toko Buku Harapan. Menunggu peninjauan fisik dari OSIS.", "info");
+                    showAlert("Pemindaian AI Selesai", "Gemini menemukan 'Toko Buku Harapan' yang sering disebut 'Aman dan ramah pelajar' di ulasan warga. Lokasi ditambahkan ke antrean verifikasi Sekolah.", "✨");
+                }, 1500);
+            }, 1500);
+        }
+
+        // DYNAMIC BATTERY LEVEL: Now dynamically updates the Parent's UI battery bar and colors
+        function updateBatteryLevel(value) {
+            batteryLevel = value;
+            const displayVal = value + "%";
+            
+            // Update UI texts
+            const displayColor = document.getElementById('battery-value-display');
+            if (displayColor) displayColor.innerText = displayVal;
+            
+            const ortuBattery = document.getElementById('ortu-battery');
+            if (ortuBattery) ortuBattery.innerText = `🔋 ${displayVal} Baterai`;
+            
+            const stealthBattery = document.getElementById('stealth-battery-display');
+            if (stealthBattery) stealthBattery.innerText = `🔋 ${displayVal}`; // Stealth top bar
+            
+            const batteryPercentageText = document.getElementById('battery-percentage-text');
+            if (batteryPercentageText) batteryPercentageText.innerText = displayVal;
+            
+            // Update Ortu Battery Bar
+            const parentBatteryBar = document.getElementById('ortu-kid-battery-bar');
+            if (parentBatteryBar) {
+                parentBatteryBar.style.width = displayVal;
+                
+                // Dynamic Color change for the parent bar
+                if (value <= 10) {
+                    parentBatteryBar.className = "bg-red-500 h-full transition-all duration-300";
+                } else if (value <= 30) {
+                    parentBatteryBar.className = "bg-amber-400 h-full transition-all duration-300";
+                } else {
+                    parentBatteryBar.className = "bg-emerald-500 h-full transition-all duration-300";
+                }
+            }
+            
+            const alertBox = document.getElementById('ortu-low-battery-alert');
+            
+            if (value <= 10) {
+                if (displayColor) displayColor.className = "font-bold text-red-500";
+                if (alertBox) alertBox.classList.remove('hidden');
+                const lowBattVal = document.getElementById('low-batt-val');
+                if (lowBattVal) lowBattVal.innerText = displayVal;
+                
+                if (value == 10) {
+                    logSim(`[SYSTEM Peringatan] Baterai HP Anak Kritis (${displayVal}). Notifikasi dikirimkan ke Orang Tua!`, "error");
+                    if (currentRole !== 'ortu') {
+                        showAlert("Baterai Anak Lemah", `Baterai gawai Vianna tersisa ${displayVal}. Sistem otomatis memberitahu akun Orang Tua.`, "🪫");
+                    }
+                }
+            } else if (value <= 30) {
+                if (displayColor) displayColor.className = "font-bold text-amber-400";
+                if (alertBox) alertBox.classList.add('hidden');
+            } else {
+                if (displayColor) displayColor.className = "font-bold text-emerald-400";
+                if (alertBox) alertBox.classList.add('hidden');
+            }
+        }
+    </script>
+
+</body>
+</html>
